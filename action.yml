@@ -1,0 +1,102 @@
+name: distvet
+description: Audit Python wheel (.whl) and sdist (.tar.gz) distribution artifacts for security, hygiene, metadata, and supply-chain risks.
+author: kurosakitaboo
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Path to a wheel/sdist artifact or directory of artifacts to audit.
+    required: false
+    default: dist/
+  format:
+    description: Output format (text, json, markdown, or sarif).
+    required: false
+    default: text
+  fail-on:
+    description: Minimum severity threshold that causes failure (info, low, medium, high, or critical).
+    required: false
+    default: high
+  config:
+    description: Optional path to a distvet.toml or pyproject.toml configuration file.
+    required: false
+    default: ""
+  output:
+    description: Optional path to write the audit report file.
+    required: false
+    default: ""
+  python-version:
+    description: Python version to use (3.11 or newer).
+    required: false
+    default: "3.12"
+  write-step-summary:
+    description: Append the report to $GITHUB_STEP_SUMMARY when format is markdown (true or false).
+    required: false
+    default: "true"
+
+outputs:
+  exit-code:
+    description: Exit code returned by distvet check (0 pass, 1 policy failure, 2 error).
+    value: ${{ steps.audit.outputs.exit-code }}
+  report-path:
+    description: Path to the written report file when the output input is set.
+    value: ${{ steps.audit.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install distvet
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --disable-pip-version-check --no-input "${ACTION_PATH}"
+
+    - name: Run distvet check
+      id: audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_WRITE_STEP_SUMMARY: ${{ inputs.write-step-summary }}
+      run: |
+        set -uo pipefail
+
+        args=("check" "${INPUT_PATH}" "--format" "${INPUT_FORMAT}" "--fail-on" "${INPUT_FAIL_ON}")
+        if [ -n "${INPUT_CONFIG}" ]; then
+          args+=("--config" "${INPUT_CONFIG}")
+        fi
+        if [ -n "${INPUT_OUTPUT}" ]; then
+          args+=("--output" "${INPUT_OUTPUT}")
+        fi
+
+        if [ -n "${INPUT_OUTPUT}" ]; then
+          distvet "${args[@]}"
+          status=$?
+          echo "report-path=${INPUT_OUTPUT}" >> "${GITHUB_OUTPUT}"
+          if [ "${INPUT_FORMAT}" = "markdown" ] && [ "${INPUT_WRITE_STEP_SUMMARY}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "${INPUT_OUTPUT}" ]; then
+            cat "${INPUT_OUTPUT}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+        elif [ "${INPUT_FORMAT}" = "markdown" ] && [ "${INPUT_WRITE_STEP_SUMMARY}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          tmpfile="$(mktemp)"
+          trap 'rm -f "${tmpfile}"' EXIT
+          distvet "${args[@]}" >"${tmpfile}"
+          status=$?
+          cat "${tmpfile}"
+          cat "${tmpfile}" >> "${GITHUB_STEP_SUMMARY}"
+        else
+          distvet "${args[@]}"
+          status=$?
+        fi
+
+        echo "exit-code=${status}" >> "${GITHUB_OUTPUT}"
+        exit "${status}"

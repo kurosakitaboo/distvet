@@ -1,0 +1,102 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "distvet"
+version = "0.1.0"
+description = "Zero-dependency security, hygiene, and supply-chain auditor for Python wheel (.whl) and sdist (.tar.gz) artifacts."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "kurosakitaboo" }]
+keywords = [
+    "python",
+    "packaging",
+    "wheel",
+    "sdist",
+    "security",
+    "supply-chain",
+    "audit",
+    "sarif",
+    "ci",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.10",
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/kurosakitaboo/distvet"
+Repository = "https://github.com/kurosakitaboo/distvet"
+Issues = "https://github.com/kurosakitaboo/distvet/issues"
+Changelog = "https://github.com/kurosakitaboo/distvet/blob/main/CHANGELOG.md"
+
+[project.scripts]
+distvet = "distvet.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/distvet"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "RUF",
+    "C4",
+    "PIE",
+    "PT",
+]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["distvet"]
+warn_unreachable = true
+pretty = true

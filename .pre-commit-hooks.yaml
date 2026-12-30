@@ -1,0 +1,7 @@
+- id: distvet
+  name: distvet
+  description: Audit Python wheel (.whl) and sdist (.tar.gz) artifacts for security, hygiene, and supply-chain risks.
+  entry: distvet check
+  language: python
+  files: \.(whl|tar\.gz)$
+  types: [file]
