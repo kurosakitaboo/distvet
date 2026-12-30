@@ -16,7 +16,7 @@ inputs:
     required: false
     default: text
   fail-on:
-    description: Minimum severity threshold that causes failure (info, low, medium, high, or critical).
+    description: Minimum severity threshold that causes failure (info, low, medium, high, critical, or never).
     required: false
     default: high
   config:
@@ -48,7 +48,7 @@ runs:
   using: composite
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
 

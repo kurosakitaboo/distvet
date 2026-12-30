@@ -14,8 +14,8 @@ compares baseline vs. candidate builds for regressions, and emits reports in
 > **Note:** `distvet` is not yet published on PyPI. PyPI publishing via
 > [Trusted Publishing](https://docs.pypi.org/trusted-publishers/) (OIDC) is
 > configured in [`.github/workflows/release.yml`](.github/workflows/release.yml)
-> and gated behind the `PYPI_PUBLISH == 'true'` repository variable for tagged
-> releases once enabled.
+> and gated behind the `PYPI_PUBLISH == 'true'` repository variable — see
+> [`docs/PUBLISHING.md`](docs/PUBLISHING.md) for the setup steps.
 
 Install directly from GitHub:
 
@@ -175,7 +175,7 @@ distributions:
   run: python -m build
 
 - name: Audit distributions with distvet
-  uses: kurosakitaboo/distvet@main
+  uses: kurosakitaboo/distvet@v0.1.0
   with:
     path: dist/
     format: markdown
@@ -188,7 +188,7 @@ distributions:
 | --- | --- | --- |
 | `path` | `dist/` | Artifact file or directory path to audit. |
 | `format` | `text` | Output format (`text`, `json`, `markdown`, `sarif`). |
-| `fail-on` | `high` | Minimum severity threshold to fail (`info`, `low`, `medium`, `high`, `critical`). |
+| `fail-on` | `high` | Minimum severity threshold to fail (`info`, `low`, `medium`, `high`, `critical`, or `never`). |
 | `config` | `""` | Optional path to `distvet.toml` or `pyproject.toml`. |
 | `output` | `""` | Optional file path to write the rendered report. |
 | `python-version` | `"3.12"` | Python version to configure (`>=3.11`). |
@@ -213,13 +213,14 @@ Add `distvet` to `.pre-commit-config.yaml` to audit staged `*.whl` and
 ```yaml
 repos:
   - repo: https://github.com/kurosakitaboo/distvet
-    rev: main
+    rev: v0.1.0
     hooks:
       - id: distvet
 ```
 
 ## Contributing & Governance
 
+- [docs/PUBLISHING.md](docs/PUBLISHING.md) — PyPI Trusted Publishing and GitHub Actions Marketplace guide
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Development setup, checks, and PR process
 - [SECURITY.md](SECURITY.md) — Reporting vulnerabilities privately via GitHub Security Advisories
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Contributor Covenant v2.1

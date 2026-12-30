@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Step-by-step PyPI Trusted Publishing and GitHub Actions Marketplace guide in
+  [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
+
+### Changed
+
+- Upgraded GitHub Actions workflows and composite action to Node.js 24 major
+  versions (`actions/checkout@v7`, `actions/setup-python@v7`,
+  `actions/upload-artifact@v7`, `actions/download-artifact@v8`,
+  `softprops/action-gh-release@v3`).
+- Documented `never` as an accepted value for the `fail-on` input in
+  `action.yml` and `README.md`.
+- Pinned example snippets in `README.md` to release tag `v0.1.0`.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
